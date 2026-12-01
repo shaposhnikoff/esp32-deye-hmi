@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/LVGL-9.3.0-343839" alt="LVGL 9.3.0">
 </p>
 
-<p align="center"><a href="README.md">EN</a> | <b>RU</b> &nbsp;·&nbsp; <a href="#быстрый-старт">Быстрый старт</a> &nbsp;·&nbsp; <a href="#настройка">Настройка</a> &nbsp;·&nbsp; <a href="docs/architecture.md">Архитектура</a> &nbsp;·&nbsp; <a href="docs/troubleshooting.md">Неполадки</a> &nbsp;·&nbsp; <a href="https://github.com/shaposhnikoff/esp32-deye-hmi/releases">Релизы</a></p>
+<p align="center"><a href="README.md">EN</a> | <b>RU</b> | <a href="README.ua.md">UA</a> &nbsp;·&nbsp; <a href="#быстрый-старт">Быстрый старт</a> &nbsp;·&nbsp; <a href="#настройка">Настройка</a> &nbsp;·&nbsp; <a href="docs/architecture.md">Архитектура</a> &nbsp;·&nbsp; <a href="docs/troubleshooting.md">Неполадки</a> &nbsp;·&nbsp; <a href="https://github.com/shaposhnikoff/esp32-deye-hmi/releases">Релизы</a></p>
 
 ![Живой 24-часовой Overview, снятый с платы 7B](docs/screenshots/overview-7b-live.png)
 
