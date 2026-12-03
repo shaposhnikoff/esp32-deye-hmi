@@ -91,7 +91,8 @@ esp_err_t settings_load(app_settings_t *out)
     get_u16(h, "port", &out->backend_port, 1, 65535);
     get_u16(h, "poll", &out->poll_interval_s, 2, 60);
     get_u16(h, "stale", &out->stale_after_s, 10, 3600);
-    get_u16(h, "scr_to", &out->screen_timeout_s, 0, 3600);
+    /* New key: values saved by older firmware fall back to Never. */
+    get_u16(h, "scr_to2", &out->screen_timeout_s, 0, 3600);
     get_u16(h, "bat_wh", &out->battery_capacity_wh, 0, 65535);
     get_u8(h, "bat_cut", &out->battery_cutoff_pct, 99);
     get_u8(h, "bat_warn", &out->battery_warning_pct, 100);
@@ -135,7 +136,7 @@ esp_err_t settings_save(const app_settings_t *s)
     TRY(nvs_set_u16(h, "port", s->backend_port));
     TRY(nvs_set_u16(h, "poll", s->poll_interval_s));
     TRY(nvs_set_u16(h, "stale", s->stale_after_s));
-    TRY(nvs_set_u16(h, "scr_to", s->screen_timeout_s));
+    TRY(nvs_set_u16(h, "scr_to2", s->screen_timeout_s));
     TRY(nvs_set_u16(h, "bat_wh", s->battery_capacity_wh));
     TRY(nvs_set_u8(h, "bat_cut", s->battery_cutoff_pct));
     TRY(nvs_set_u8(h, "bat_warn", s->battery_warning_pct));
