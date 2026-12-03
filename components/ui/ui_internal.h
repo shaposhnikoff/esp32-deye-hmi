@@ -116,6 +116,8 @@ bool ui_is_live(const app_snapshot_t *s);
 /* Selects only monitoring tabs for LAN captures; caller holds the LVGL lock. */
 bool ui_capture_select_screen(const char *name);
 /* Deterministic local-time override for host captures; -1 restores the system clock. */
+/* Opens the PIN-protected System screen from Overview. */
+void ui_open_system(void);
 void ui_overview_set_now(int64_t epoch);
 const char *ui_battery_state_text(im_value_t power_w);
 /* Applies settings: persists, publishes, and triggers dependent actions. */

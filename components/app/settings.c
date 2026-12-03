@@ -9,6 +9,8 @@
 
 static const char *TAG = "settings";
 static const char *NS = "hmi";
+#define DEFAULT_OTA_URL "https://shaposhnikoff.github.io/firmware/deye-hmi/deye_hmi.bin"
+#define OTA_URL_0_2_2 "https://github.com/shaposhnikoff/esp32-deye-hmi/releases/latest/download/deye_hmi.bin"
 
 void settings_defaults(app_settings_t *s)
 {
@@ -25,6 +27,7 @@ void settings_defaults(app_settings_t *s)
     s->theme = THEME_DARK;
     s->grid_sign = GRID_SIGN_UNVERIFIED;
     strlcpy(s->ntp_server, "pool.ntp.org", sizeof(s->ntp_server));
+    strlcpy(s->ota_url, DEFAULT_OTA_URL, sizeof(s->ota_url));
 }
 
 bool settings_backend_configured(const app_settings_t *s)
@@ -88,7 +91,8 @@ esp_err_t settings_load(app_settings_t *out)
     get_u16(h, "port", &out->backend_port, 1, 65535);
     get_u16(h, "poll", &out->poll_interval_s, 2, 60);
     get_u16(h, "stale", &out->stale_after_s, 10, 3600);
-    get_u16(h, "scr_to", &out->screen_timeout_s, 0, 3600);
+    /* New key: values saved by older firmware fall back to Never. */
+    get_u16(h, "scr_to2", &out->screen_timeout_s, 0, 3600);
     get_u16(h, "bat_wh", &out->battery_capacity_wh, 0, 65535);
     get_u8(h, "bat_cut", &out->battery_cutoff_pct, 99);
     get_u8(h, "bat_warn", &out->battery_warning_pct, 100);
@@ -97,6 +101,9 @@ esp_err_t settings_load(app_settings_t *out)
     get_u8(h, "gsign", &out->grid_sign, GRID_SIGN_POSITIVE_EXPORT);
     get_u8(h, "lang", &out->language, 0);
     get_str(h, "ota_url", out->ota_url, sizeof(out->ota_url));
+    /* Older firmware persisted an empty URL or the previous default. */
+    if (out->ota_url[0] == '\0' || strcmp(out->ota_url, OTA_URL_0_2_2) == 0)
+        strlcpy(out->ota_url, DEFAULT_OTA_URL, sizeof(out->ota_url));
     get_str(h, "pin", out->pin, sizeof(out->pin));
     nvs_close(h);
     ESP_LOGI(TAG, "loaded: wifi=%s backend=%s:%u poll=%us", out->wifi_ssid[0] ? "configured" : "unset",
@@ -129,7 +136,7 @@ esp_err_t settings_save(const app_settings_t *s)
     TRY(nvs_set_u16(h, "port", s->backend_port));
     TRY(nvs_set_u16(h, "poll", s->poll_interval_s));
     TRY(nvs_set_u16(h, "stale", s->stale_after_s));
-    TRY(nvs_set_u16(h, "scr_to", s->screen_timeout_s));
+    TRY(nvs_set_u16(h, "scr_to2", s->screen_timeout_s));
     TRY(nvs_set_u16(h, "bat_wh", s->battery_capacity_wh));
     TRY(nvs_set_u8(h, "bat_cut", s->battery_cutoff_pct));
     TRY(nvs_set_u8(h, "bat_warn", s->battery_warning_pct));

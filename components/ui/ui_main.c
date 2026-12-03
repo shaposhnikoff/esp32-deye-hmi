@@ -16,6 +16,7 @@ static const char *TAG = "ui";
 static bool s_overview_only = true;
 
 #define REFRESH_MS 500
+#define SYSTEM_IDLE_MS (2 * 60 * 1000)
 #define PIN_UNLOCK_MS (5 * 60 * 1000)
 
 static const ui_screen_t *const k_screens[SCR_COUNT] = {
@@ -90,7 +91,7 @@ bool ui_save_settings(const app_settings_t *s, bool wifi_changed, bool backend_c
 
 static void show_screen(ui_screen_id_t id)
 {
-    if (s_overview_only && id != SCR_OVERVIEW)
+    if (s_overview_only && id != SCR_OVERVIEW && id != SCR_SYSTEM)
         return;
     for (int i = 0; i < SCR_COUNT; i++) {
         if (s_pages[i] == NULL)
@@ -123,6 +124,8 @@ static void show_screen(ui_screen_id_t id)
     if (s_more_panel != NULL)
         lv_obj_add_flag(s_more_panel, LV_OBJ_FLAG_HIDDEN);
     s_current = id;
+    if (id == SCR_SYSTEM)
+        lv_display_trigger_activity(NULL); /* restart the idle-return timer */
     if (s_title != NULL)
         lv_label_set_text(s_title, tr(k_screens[id]->title));
     s_force = true;
@@ -147,9 +150,8 @@ static void pin_entered(const char *text, void *user)
     }
 }
 
-static void nav_cb(lv_event_t *e)
+static void request_screen(ui_screen_id_t id)
 {
-    const ui_screen_id_t id = (ui_screen_id_t)(intptr_t)lv_event_get_user_data(e);
     app_settings_t settings;
     app_settings_get(&settings);
     const bool locked = settings.pin[0] != '\0' && app_now_ms() >= s_pin_unlocked_until;
@@ -159,11 +161,22 @@ static void nav_cb(lv_event_t *e)
         if (s_nav_btns[id] != NULL) {
             lv_obj_remove_state(s_nav_btns[id], LV_STATE_CHECKED);
         }
-        lv_obj_add_flag(s_more_panel, LV_OBJ_FLAG_HIDDEN);
+        if (s_more_panel != NULL)
+            lv_obj_add_flag(s_more_panel, LV_OBJ_FLAG_HIDDEN);
         ui_text_input("Enter settings PIN", NULL, true, true, 8, pin_entered, (void *)(intptr_t)id);
         return;
     }
     show_screen(id);
+}
+
+static void nav_cb(lv_event_t *e)
+{
+    request_screen((ui_screen_id_t)(intptr_t)lv_event_get_user_data(e));
+}
+
+void ui_open_system(void)
+{
+    request_screen(SCR_SYSTEM);
 }
 
 /* ---------------- status bar ---------------- */
@@ -276,6 +289,10 @@ static void refresh_cb(lv_timer_t *t)
         show_screen(SCR_OVERVIEW);
     }
     static uint32_t tick;
+    if (s_overview_only && s_current == SCR_SYSTEM && s_snap.ota.status != OTA_ST_RUNNING &&
+        lv_display_get_inactive_time(NULL) > SYSTEM_IDLE_MS && lv_obj_get_child_count(lv_layer_top()) == 0) {
+        show_screen(SCR_OVERVIEW);
+    }
     /* Periodic re-render so ageing data turns "stale" without new packets. */
     const bool changed = s_force || s_snap.telemetry_seq != s_last_seq || (++tick % 10) == 0;
     s_last_seq = s_snap.telemetry_seq;
@@ -472,7 +489,7 @@ void ui_start(lv_display_t *disp)
     }
 
     for (int i = 0; i < SCR_COUNT; i++) {
-        if (s_overview_only && i != SCR_OVERVIEW)
+        if (s_overview_only && i != SCR_OVERVIEW && i != SCR_SYSTEM)
             continue;
         lv_obj_t *page = lv_obj_create(scr);
         lv_obj_remove_style_all(page);
@@ -487,8 +504,15 @@ void ui_start(lv_display_t *disp)
         s_pages[i] = page;
         k_screens[i]->create(page);
     }
-    if (!s_overview_only)
+    if (s_overview_only) {
+        /* A child of the System page, floating below its scrollable cards. */
+        lv_obj_t *back = ui_button(s_pages[SCR_SYSTEM], LV_SYMBOL_LEFT " Back", nav_cb, (void *)(intptr_t)SCR_OVERVIEW);
+        lv_obj_add_flag(back, LV_OBJ_FLAG_FLOATING);
+        lv_obj_set_height(s_pages[SCR_SYSTEM], UI_H - UI_STATUS_H);
+        lv_obj_align(back, LV_ALIGN_BOTTOM_LEFT, 0, 0);
+    } else {
         build_more_panel(scr);
+    }
     show_screen(SCR_OVERVIEW);
     lv_timer_create(refresh_cb, REFRESH_MS, NULL);
     ESP_LOGI(TAG, "UI ready");
