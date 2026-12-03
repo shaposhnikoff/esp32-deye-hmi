@@ -11,7 +11,11 @@
 
 * Host `deye_hmi.bin` on an HTTPS server with a publicly trusted certificate
   (the ESP-IDF CA bundle is used), e.g. the GitHub release asset URL.
-* Device: System -> Set URL -> Install -> confirm. Progress is shown; the
+* The default URL is <https://shaposhnikoff.github.io/firmware/deye-hmi/deye_hmi.bin>,
+  which mirrors the latest GitHub release. Only a newer version of the
+  same project is installed.
+* Device: hold the bottom legend on Overview to open System, then Install ->
+  confirm (Set URL overrides the source). Progress is shown; the
   display restarts into the new slot.
 * Wi-Fi starts SNTP against `pool.ntp.org` on the first IP address. HTTPS OTA
   waits up to 10 seconds for the clock; without time synchronization it fails

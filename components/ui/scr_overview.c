@@ -190,6 +190,12 @@ static void create_dial(lv_obj_t *battery)
     lv_obj_align(s_clock, LV_ALIGN_CENTER, 0, 53);
 }
 
+static void open_system_cb(lv_event_t *e)
+{
+    (void)e;
+    ui_open_system();
+}
+
 static void create(lv_obj_t *page)
 {
     lv_obj_set_style_pad_all(page, 0, 0);
@@ -245,6 +251,7 @@ static void create(lv_obj_t *page)
     s_tiles[4] = tile(page, 700, 137, "GRID");
     s_tiles[5] = tile(page, 845, 163, "SIGNAL");
     lv_obj_t *legend = panel(page, 16, 532, 992, 52);
+    lv_obj_add_event_cb(legend, open_system_cb, LV_EVENT_LONG_PRESSED, NULL);
     label_at(legend, &lv_font_montserrat_14, muted(),
              "24H SCHEDULE  |  GREEN: GRID AVAILABLE  |  AMBER: OUTAGE  |  WHITE: NOW", 20, 17);
 }

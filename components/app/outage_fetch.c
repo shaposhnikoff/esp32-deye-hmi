@@ -11,7 +11,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-#define OUTAGE_URL "https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/data/kyiv-region.json"
+#define OUTAGE_URL "https://shaposhnikoff.github.io/kyiv-region-outages/data/kyiv-region.json"
 #define OUTAGE_BODY_MAX (128 * 1024)
 #define OUTAGE_POLL_MS (10 * 60 * 1000)
 

@@ -32,7 +32,7 @@ Modbus itself.
   inverter settings.
 - **Outage schedule on the same screen.** A 24-hour dial shows confirmed outage
   intervals for group 4.1 from the public
-  [Kyiv-region JSON](https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/data/kyiv-region.json),
+  [Kyiv-region JSON](https://shaposhnikoff.github.io/kyiv-region-outages/data/kyiv-region.json),
   with a white hand for the current time and amber arcs for outages.
 - **Honest data.** Live, stale and offline states are shown with the data age.
   Unknown values render as `--`, never as zero.

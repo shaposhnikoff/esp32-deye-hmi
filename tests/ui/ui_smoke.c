@@ -167,6 +167,37 @@ static void capture_overview_states(const char *directory)
     ui_overview_set_now(-1);
 }
 
+static void test_system_access(const char *directory)
+{
+    lv_obj_t *overview = lv_obj_get_child(lv_screen_active(), 0);
+    lv_obj_t *system = lv_obj_get_child(lv_screen_active(), 1);
+    lv_obj_t *legend = lv_obj_get_child(overview, -1);
+    lv_obj_send_event(legend, LV_EVENT_LONG_PRESSED, NULL);
+    refresh();
+    assert(!lv_obj_has_flag(system, LV_OBJ_FLAG_HIDDEN));
+    assert(!ui_capture_select_screen(NULL));
+    capture_screen(directory, SCR_SYSTEM);
+    lv_obj_send_event(lv_obj_get_child(system, -1), LV_EVENT_CLICKED, NULL);
+    assert(!lv_obj_has_flag(overview, LV_OBJ_FLAG_HIDDEN));
+
+    lv_obj_send_event(legend, LV_EVENT_LONG_PRESSED, NULL);
+    lv_tick_inc(121000);
+    refresh();
+    assert(!lv_obj_has_flag(overview, LV_OBJ_FLAG_HIDDEN));
+
+    app_settings_t settings;
+    app_settings_get(&settings);
+    strlcpy(settings.pin, "1234", sizeof(settings.pin));
+    app_settings_set(&settings);
+    lv_obj_send_event(legend, LV_EVENT_LONG_PRESSED, NULL);
+    assert(lv_obj_has_flag(system, LV_OBJ_FLAG_HIDDEN));
+    lv_obj_t *overlay = lv_obj_get_child(lv_layer_top(), -1);
+    lv_obj_send_event(lv_obj_get_child(overlay, -1), LV_EVENT_CANCEL, NULL);
+    settings.pin[0] = '\0';
+    app_settings_set(&settings);
+    refresh();
+}
+
 int main(int argc, char **argv)
 {
     assert(argc == 3);
@@ -195,11 +226,13 @@ int main(int argc, char **argv)
     app_state_wifi()->rssi = -56;
     ui_start(display);
     refresh();
-    assert(lv_obj_get_child_count(lv_screen_active()) == 1);
+    /* Overview, System and the lists of its four dropdowns. */
+    assert(lv_obj_get_child_count(lv_screen_active()) == 6);
     capture_screen(argv[2], SCR_OVERVIEW);
-    puts("UI smoke: overview rendered without navigation pages");
+    puts("UI smoke: overview rendered with System only");
     capture_overview_states(argv[2]);
     test_text_dialog_submits_once();
+    test_system_access(argv[2]);
     assert(!ui_capture_select_screen("controls"));
     assert(!ui_capture_select_screen("network"));
     assert(!ui_capture_select_screen("system"));

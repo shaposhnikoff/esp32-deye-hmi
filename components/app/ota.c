@@ -1,9 +1,11 @@
 #include "ota.h"
 
+#include <stdio.h>
 #include <string.h>
 #include <time.h>
 
 #include "app_state.h"
+#include "esp_app_desc.h"
 #include "esp_crt_bundle.h"
 #include "esp_http_client.h"
 #include "esp_https_ota.h"
@@ -41,6 +43,21 @@ bool ota_url_allowed(const char *url)
 #endif
 }
 
+static bool version_newer(const char *candidate, const char *running)
+{
+    int c[3], r[3];
+    if (sscanf(candidate, "%d.%d.%d", &c[0], &c[1], &c[2]) != 3 ||
+        sscanf(running, "%d.%d.%d", &r[0], &r[1], &r[2]) != 3) {
+        return false;
+    }
+    for (int i = 0; i < 3; i++) {
+        if (c[i] != r[i]) {
+            return c[i] > r[i];
+        }
+    }
+    return false;
+}
+
 static void ota_task(void *arg)
 {
     (void)arg;
@@ -59,6 +76,9 @@ static void ota_task(void *arg)
         .timeout_ms = 15000,
         .crt_bundle_attach = esp_crt_bundle_attach,
         .keep_alive_enable = true,
+        /* GitHub redirects to a long signed URL. */
+        .buffer_size = 4096,
+        .buffer_size_tx = 4096,
     };
     esp_https_ota_config_t cfg = {.http_config = &http};
     esp_https_ota_handle_t h = NULL;
@@ -66,6 +86,16 @@ static void ota_task(void *arg)
     if (err != ESP_OK) {
         set_ota(OTA_ST_FAILED, -1, "Cannot start update");
         ESP_LOGE(TAG, "begin: %s", esp_err_to_name(err));
+        vTaskDelete(NULL);
+        return;
+    }
+    esp_app_desc_t image;
+    const esp_app_desc_t *running = esp_app_get_description();
+    err = esp_https_ota_get_img_desc(h, &image);
+    const bool same_project = err == ESP_OK && strcmp(image.project_name, running->project_name) == 0;
+    if (!same_project || !version_newer(image.version, running->version)) {
+        esp_https_ota_abort(h);
+        set_ota(OTA_ST_FAILED, -1, same_project ? "No newer version" : "Image invalid");
         vTaskDelete(NULL);
         return;
     }
