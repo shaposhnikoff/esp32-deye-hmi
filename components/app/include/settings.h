@@ -34,7 +34,7 @@ typedef struct {
     uint16_t poll_interval_s;
     uint16_t stale_after_s;
     uint16_t screen_timeout_s;    /* 0 = never */
-    uint16_t battery_capacity_wh; /* nominal combined capacity, 0 = unknown */
+    uint16_t battery_capacity_wh; /* CONFIG_DEYE_BATTERY_CAPACITY_WH, not stored in NVS */
     uint8_t battery_cutoff_pct;   /* reserve below which runtime is zero */
     uint8_t battery_warning_pct;  /* Overview warning threshold */
     char outage_group[8];         /* DTEK group, e.g. GPV4.1 */

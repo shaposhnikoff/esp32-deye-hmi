@@ -22,6 +22,7 @@ flowchart TD
     Schedule -->|yes| Dial["Draw 24-hour ticks, outage arcs and white current-time hand"]
     Dial --> Event["Find grid return or next outage"]
     Event --> Estimate{"SOC, capacity and recent load usable?"}
+    Capacity["Build option CONFIG_DEYE_BATTERY_CAPACITY_WH, 20000 Wh, not stored in NVS"] --> Estimate
     Estimate -->|no| NoEstimate["Runtime and coverage unavailable"]
     Estimate -->|yes| Runtime["Estimate to 20% reserve from five-minute average load"]
     Runtime --> Coverage{"Runtime at least outage duration plus 15 min?"}

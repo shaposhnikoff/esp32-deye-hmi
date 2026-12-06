@@ -20,7 +20,7 @@ void settings_defaults(app_settings_t *s)
     s->poll_interval_s = 3;
     s->stale_after_s = 30;
     s->screen_timeout_s = 0;
-    s->battery_capacity_wh = 15000;
+    s->battery_capacity_wh = CONFIG_DEYE_BATTERY_CAPACITY_WH;
     s->battery_cutoff_pct = 20;
     s->battery_warning_pct = 40;
     strlcpy(s->outage_group, "GPV4.1", sizeof(s->outage_group));
@@ -93,7 +93,7 @@ esp_err_t settings_load(app_settings_t *out)
     get_u16(h, "stale", &out->stale_after_s, 10, 3600);
     /* New key: values saved by older firmware fall back to Never. */
     get_u16(h, "scr_to2", &out->screen_timeout_s, 0, 3600);
-    get_u16(h, "bat_wh", &out->battery_capacity_wh, 0, 65535);
+    /* Battery capacity comes from Kconfig only; the old "bat_wh" key is ignored. */
     get_u8(h, "bat_cut", &out->battery_cutoff_pct, 99);
     get_u8(h, "bat_warn", &out->battery_warning_pct, 100);
     get_str(h, "out_group", out->outage_group, sizeof(out->outage_group));
@@ -137,7 +137,6 @@ esp_err_t settings_save(const app_settings_t *s)
     TRY(nvs_set_u16(h, "poll", s->poll_interval_s));
     TRY(nvs_set_u16(h, "stale", s->stale_after_s));
     TRY(nvs_set_u16(h, "scr_to2", s->screen_timeout_s));
-    TRY(nvs_set_u16(h, "bat_wh", s->battery_capacity_wh));
     TRY(nvs_set_u8(h, "bat_cut", s->battery_cutoff_pct));
     TRY(nvs_set_u8(h, "bat_warn", s->battery_warning_pct));
     TRY(nvs_set_str(h, "out_group", s->outage_group));

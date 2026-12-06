@@ -36,7 +36,7 @@ Modbus itself.
   with a white hand for the current time and amber arcs for outages.
 - **Honest data.** Live, stale and offline states are shown with the data age.
   Unknown values render as `--`, never as zero.
-- **Battery runtime estimate.** Based on 15 kWh combined capacity, a 20% reserve
+- **Battery runtime estimate.** Based on 20 kWh combined capacity, a 20% reserve
   and a five-minute average of the measured house load.
 - **Tested on the host.** Parser, model, freshness, history, outage dial and
   control-safety logic live in a portable component with unit tests under
@@ -49,7 +49,7 @@ Modbus itself.
 - Single-screen 24-hour outage dial Overview with hourly ticks, a white
   current-time hand, measured state headline, battery and inverter cards,
   six live detail tiles and a five-minute load average estimate
-- Runtime estimate based on 15 kWh combined battery capacity and a 20% reserve
+- Runtime estimate based on 20 kWh combined battery capacity and a 20% reserve
   ([formula](docs/runtime-estimate.md))
 - Live / stale / offline indication with data age; unknown values shown as `--`
 - Outage JSON downloaded over HTTPS every 10 minutes; `SCHEDULE UNAVAILABLE`
@@ -193,6 +193,7 @@ Other build options are under `idf.py menuconfig` -> *Deye HMI*:
 |---|---|---|
 | `CONFIG_DEYE_SCREENSHOT_HTTP` | `y` | LAN screenshots and display diagnostics on HTTP port 80 |
 | `CONFIG_DEYE_DEFAULT_BACKEND_PORT` | `9101` | Default exporter port |
+| `CONFIG_DEYE_BATTERY_CAPACITY_WH` | `20000` | Combined battery capacity for the runtime estimate; rebuild after adding batteries |
 | `CONFIG_DEYE_OTA_ALLOW_HTTP` | `n` | Allow OTA over plain HTTP (development only) |
 | `CONFIG_DEYE_TELEMETRY_MAX_BYTES` | `65536` | Maximum accepted `/metrics` payload |
 
