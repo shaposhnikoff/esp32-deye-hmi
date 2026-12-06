@@ -22,6 +22,17 @@ menu "Deye HMI"
         default 9101
         range 1 65535
 
+    config DEYE_BATTERY_CAPACITY_WH
+        int "Combined battery capacity, Wh"
+        default 20000
+        range 1000 65535
+        help
+            Nominal capacity of all batteries together, used only for the
+            Overview runtime estimate. The exporter does not publish it, so
+            change this value and rebuild when batteries are added or removed.
+            It is not stored on the device and nothing is written to the
+            inverter.
+
     config DEYE_OTA_ALLOW_HTTP
         bool "Allow firmware updates over plain HTTP (insecure)"
         default n

@@ -209,7 +209,7 @@ int main(int argc, char **argv)
     app_settings_t settings = {.backend_port = 9101,
                                .poll_interval_s = 3,
                                .stale_after_s = 30,
-                               .battery_capacity_wh = 15000,
+                               .battery_capacity_wh = 20000,
                                .battery_cutoff_pct = 20,
                                .battery_warning_pct = 40};
     strlcpy(settings.backend_host, "mock", sizeof(settings.backend_host));
