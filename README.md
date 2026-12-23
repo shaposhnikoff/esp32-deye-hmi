@@ -162,6 +162,25 @@ cd backend/mock && uv run deye-mock --port 9101
 Scenarios: `normal`, `soc_drop`, `alarm`, `backend_stale`, `offline`, `timeout`,
 `malformed`, `missing_core` ([mock README](backend/mock/README.md)).
 
+## Flash from the browser
+
+Open [https://shaposhnikoff.github.io/esp32-deye-hmi/](https://shaposhnikoff.github.io/esp32-deye-hmi/)
+in Chrome or Edge on a computer, connect the board over USB, fill in the Wi-Fi
+and exporter settings and press the button. Nothing needs to be installed.
+
+The settings go from the page straight to the board, into a separate `config`
+partition. They are not sent anywhere, and the published firmware contains no
+passwords. Anyone with physical access to the board can read them from its flash.
+
+The page configures Wi-Fi, the exporter host and port, an optional static IP,
+NTP and the polling intervals. It is built by GitHub Actions on every push to
+`main` and is published after Pages is turned on once: **Settings → Pages →
+Source: GitHub Actions**. Every build also has a `web-flasher` artifact with the
+same page.
+
+To build the page yourself, run `make web` and `make web-serve` (needs Docker
+and Node.js 22).
+
 ## Configuration
 
 Network settings live in `config/network.local.h` (ignored by Git). Copy it from

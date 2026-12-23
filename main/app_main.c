@@ -33,6 +33,13 @@ static void mark_valid_cb(void *arg)
 void app_main(void)
 {
     app_settings_t settings;
+#ifdef CONFIG_DEYE_WEB_BUILD
+    esp_err_t err = settings_load_web(&settings);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "web settings load failed (%s), using defaults", esp_err_to_name(err));
+        settings_defaults(&settings);
+    }
+#else
     esp_err_t err = settings_load(&settings);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "settings load failed (%s), using defaults", esp_err_to_name(err));
@@ -42,6 +49,7 @@ void app_main(void)
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "network profile not applied (%s)", esp_err_to_name(err));
     }
+#endif
     app_state_init(&settings);
     outage_set_adapter(app_state_schedule_get_day);
 

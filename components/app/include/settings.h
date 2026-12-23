@@ -55,6 +55,14 @@ bool settings_backend_configured(const app_settings_t *s);
 /* Applies a changed build-time network profile once and saves it to NVS. */
 esp_err_t settings_apply_network_profile(app_settings_t *s);
 
+/* Web-flasher settings (KEY=VALUE lines) over the defaults. Returns ESP_OK on
+ * success or ESP_ERR_INVALID_ARG when a present value is malformed. */
+esp_err_t settings_from_text(app_settings_t *s, const char *text);
+
+/* Reads the raw config partition written by the web flasher. Defined only in
+ * web builds (CONFIG_DEYE_WEB_BUILD). */
+esp_err_t settings_load_web(app_settings_t *out);
+
 #ifdef __cplusplus
 }
 #endif

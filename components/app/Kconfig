@@ -1,5 +1,13 @@
 menu "Deye HMI"
 
+    config DEYE_WEB_BUILD
+        bool "Read settings from the config flash partition (web flasher)"
+        default n
+        help
+            When enabled, the device reads KEY=VALUE settings written by the
+            web flasher straight from the "config" partition instead of NVS and
+            the build-time network profile.
+
     config DEYE_SCREENSHOT_HTTP
         bool "Enable LAN screenshots and display diagnostics on HTTP port 80"
         default y
