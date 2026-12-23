@@ -165,3 +165,150 @@ esp_err_t settings_erase(void)
     nvs_close(h);
     return err;
 }
+
+/* --- Web flasher settings (KEY=VALUE lines) -------------------------------- */
+
+static bool text_lookup(const char *text, const char *key, char *out, size_t size)
+{
+    const size_t key_len = strlen(key);
+    const char *p = text;
+    while (*p) {
+        while (*p == '\n' || *p == '\r' || *p == ' ' || *p == '\t') {
+            ++p;
+        }
+        if (strncmp(p, key, key_len) == 0 && p[key_len] == '=') {
+            const char *v = p + key_len + 1;
+            size_t n = 0;
+            while (v[n] && v[n] != '\n' && v[n] != '\r') {
+                ++n;
+            }
+            if (n == 0 || n >= size) {
+                return false;
+            }
+            memcpy(out, v, n);
+            out[n] = '\0';
+            return true;
+        }
+        while (*p && *p != '\n') {
+            ++p;
+        }
+    }
+    return false;
+}
+
+static bool text_u16(const char *text, const char *key, uint16_t *out)
+{
+    char buf[16];
+    if (!text_lookup(text, key, buf, sizeof(buf))) {
+        return false;
+    }
+    char *end = NULL;
+    const unsigned long v = strtoul(buf, &end, 10);
+    if (end == buf || end == NULL || *end != '\0' || v > 65535) {
+        return false;
+    }
+    *out = (uint16_t)v;
+    return true;
+}
+
+static bool web_password_valid(const char *p)
+{
+    const size_t n = strlen(p);
+    if (n == 0) {
+        return true;
+    }
+    if (n >= 8 && n <= 63) {
+        return true;
+    }
+    if (n == 64) {
+        for (const char *q = p; *q; ++q) {
+            if (!((*q >= '0' && *q <= '9') || (*q >= 'a' && *q <= 'f') ||
+                  (*q >= 'A' && *q <= 'F'))) {
+                return false;
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+static bool web_host_valid(const char *h)
+{
+    return h[0] != '\0' && strcspn(h, "/:@?#[] \t\r\n") == strlen(h);
+}
+
+esp_err_t settings_from_text(app_settings_t *s, const char *text)
+{
+    settings_defaults(s);
+    char buf[160];
+    uint16_t u;
+
+    if (text_lookup(text, "wifi_ssid", buf, sizeof(s->wifi_ssid))) {
+        strlcpy(s->wifi_ssid, buf, sizeof(s->wifi_ssid));
+    }
+    if (text_lookup(text, "wifi_pass", buf, sizeof(s->wifi_pass))) {
+        if (!web_password_valid(buf)) {
+            return ESP_ERR_INVALID_ARG;
+        }
+        strlcpy(s->wifi_pass, buf, sizeof(s->wifi_pass));
+    }
+    if (text_lookup(text, "backend_host", buf, sizeof(s->backend_host))) {
+        if (!web_host_valid(buf)) {
+            return ESP_ERR_INVALID_ARG;
+        }
+        strlcpy(s->backend_host, buf, sizeof(s->backend_host));
+    }
+    if (text_u16(text, "backend_port", &u)) {
+        if (u == 0) {
+            return ESP_ERR_INVALID_ARG;
+        }
+        s->backend_port = u;
+    }
+    if (text_lookup(text, "ntp_server", buf, sizeof(s->ntp_server))) {
+        strlcpy(s->ntp_server, buf, sizeof(s->ntp_server));
+    }
+    if (text_lookup(text, "static_ip", buf, sizeof(s->static_ip))) {
+        strlcpy(s->static_ip, buf, sizeof(s->static_ip));
+    }
+    if (text_lookup(text, "netmask", buf, sizeof(s->netmask))) {
+        strlcpy(s->netmask, buf, sizeof(s->netmask));
+    }
+    if (text_lookup(text, "gateway", buf, sizeof(s->gateway))) {
+        strlcpy(s->gateway, buf, sizeof(s->gateway));
+    }
+    if (text_lookup(text, "dns_server", buf, sizeof(s->dns_server))) {
+        strlcpy(s->dns_server, buf, sizeof(s->dns_server));
+    }
+    if (text_u16(text, "poll_interval_s", &u)) {
+        if (u < 2 || u > 60) {
+            return ESP_ERR_INVALID_ARG;
+        }
+        s->poll_interval_s = u;
+    }
+    if (text_u16(text, "stale_after_s", &u)) {
+        if (u < 10 || u > 3600) {
+            return ESP_ERR_INVALID_ARG;
+        }
+        s->stale_after_s = u;
+    }
+    return ESP_OK;
+}
+
+#ifdef CONFIG_DEYE_WEB_BUILD
+#include "esp_partition.h"
+
+esp_err_t settings_load_web(app_settings_t *out)
+{
+    const esp_partition_t *part =
+        esp_partition_find_first((esp_partition_type_t)0x40, 0, "config");
+    if (part == NULL) {
+        return ESP_ERR_NOT_FOUND;
+    }
+    static uint8_t blob[4096 + 1];
+    if (esp_partition_read(part, 0, blob, 4096) != ESP_OK) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    blob[4096] = '\0';
+    return settings_from_text(out, (const char *)blob);
+}
+#endif
